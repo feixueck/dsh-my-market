@@ -1,5 +1,5 @@
 {
-  "name": "@feixueck/dsh-headline-typewriter",
+  "name": "@local/headline-typewriter",
   "version": "1.0.0",
   "description": "可配置的新会话首页标题打字机（随机轮播，可开关，可添加自定义标题）",
   "private": true,

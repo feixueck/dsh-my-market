@@ -1,5 +1,5 @@
 {
-  "name": "@feixueck/dsh-title-model-selector",
+  "name": "@local/title-model-selector",
   "version": "1.0.0",
   "description": "自定义会话标题生成的模型选择器",
   "private": true,

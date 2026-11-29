@@ -1,5 +1,5 @@
 {
-  "name": "@feixueck/dsh-zsp-balance-bars",
+  "name": "@local/zsp-balance-bars",
   "version": "1.0.0",
   "private": true,
   "type": "module",

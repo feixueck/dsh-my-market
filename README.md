@@ -20,3 +20,5 @@
 ## 安装语义
 - npm 源（dsh-super-kanban）：pnpm 经 npmmirror 安装，国内快
 - Git 源（本仓库插件）：`git+https://github.com/feixueck/dsh-my-market.git#<commit>&path:/plugins/<name>`
+
+> 包名说明：本地已装的 6 个插件保留原 `@local/*` 包名，确保 DSH 发现页能正确识别为「已安装」，并在多设备间保持同名同步。

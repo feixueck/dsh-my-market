@@ -14,7 +14,7 @@
   },
   "plugins": [
     {
-      "name": "@feixueck/dsh-exchange-rate",
+      "name": "@local/exchange-rate",
       "title": "汇率换算",
       "description": "侧边栏汇率换算：人民币与东南亚五种货币，实时中间价换算",
       "icon": "icons/exchange-rate.svg",
@@ -46,7 +46,7 @@
       ]
     },
     {
-      "name": "@feixueck/dsh-headline-typewriter",
+      "name": "@local/headline-typewriter",
       "title": "标题打字机",
       "description": "可配置的新会话首页标题打字机（随机轮播，可开关，可添加自定义标题）",
       "author": "feixueck",
@@ -77,7 +77,7 @@
       ]
     },
     {
-      "name": "@feixueck/dsh-plugins-search",
+      "name": "@local/plugins-search",
       "title": "插件搜索",
       "description": "插件页搜索标签：按名称、标题或描述搜索已安装的 bundle 和插件",
       "icon": "icons/plugins-search.svg",
@@ -109,7 +109,7 @@
       ]
     },
     {
-      "name": "@feixueck/dsh-session-search",
+      "name": "@local/session-search",
       "title": "会话搜索",
       "description": "快捷键呼出浮动面板：按关键词搜索会话标题与消息内容",
       "icon": "icons/session-search.svg",
@@ -141,7 +141,7 @@
       ]
     },
     {
-      "name": "@feixueck/dsh-title-model-selector",
+      "name": "@local/title-model-selector",
       "title": "标题模型选择器",
       "description": "自定义会话标题生成的模型选择器",
       "author": "feixueck",
@@ -172,7 +172,7 @@
       ]
     },
     {
-      "name": "@feixueck/dsh-zsp-balance-bars",
+      "name": "@local/zsp-balance-bars",
       "title": "额度进度条",
       "description": "ZCode Start Plan 账号额度进度条：切到 starter plan 模型时在 composer 自动出现",
       "icon": "icons/zsp-balance-bars.svg",
