@@ -1,0 +1,49 @@
+{
+  "name": "@feixueck/dsh-exchange-rate",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "侧边栏汇率换算：人民币与东南亚五种货币，实时中间价换算",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  },
+  "keywords": [
+    "汇率",
+    "exchange",
+    "currency"
+  ],
+  "author": "feixueck",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/feixueck/dsh-my-market.git",
+    "directory": "plugins/exchange-rate"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.3 <0.3.0",
+    "node": ">=22.19.0"
+  }
+}

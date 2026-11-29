@@ -1,0 +1,14 @@
+# 禁用原硬编码的 optional-session-title-all-prompts 插件
+- id: optional-session-title-all-prompts
+  disabled: true
+
+# 挂载自定义动态标题模型插件
+- insert:
+    - id: title-model-selector
+      name: '@local/title-model-selector'
+      config:
+        targetWords: 5
+        targetCjkCharacters: 10
+        maxInputBytes: 16384
+        maxOutputTokens: 2048
+        timeoutMs: 90000

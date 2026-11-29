@@ -1,0 +1,4 @@
+# Plugins-search bundle patch: add the plugin row to the profile composition.
+- insert:
+    - id: plugins-search
+      name: '@local/plugins-search'

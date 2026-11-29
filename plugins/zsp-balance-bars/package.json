@@ -1,0 +1,47 @@
+{
+  "name": "@feixueck/dsh-zsp-balance-bars",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ZCode Start Plan 账号额度进度条：切到 starter plan 模型时在 composer 自动出现",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "keywords": [
+    "额度",
+    "进度条",
+    "balance"
+  ],
+  "author": "feixueck",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/feixueck/dsh-my-market.git",
+    "directory": "plugins/zsp-balance-bars"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.3 <0.3.0",
+    "node": ">=22.19.0"
+  }
+}

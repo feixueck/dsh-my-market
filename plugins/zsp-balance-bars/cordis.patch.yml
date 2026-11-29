@@ -1,0 +1,3 @@
+- insert:
+    - id: zsp-balance-bars
+      name: '@local/zsp-balance-bars'

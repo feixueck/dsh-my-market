@@ -1,0 +1,50 @@
+{
+  "name": "@feixueck/dsh-plugins-search",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "插件页搜索标签：按名称、标题或描述搜索已安装的 bundle 和插件",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  },
+  "keywords": [
+    "搜索",
+    "插件",
+    "search"
+  ],
+  "author": "feixueck",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/feixueck/dsh-my-market.git",
+    "directory": "plugins/plugins-search"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.3 <0.3.0",
+    "node": ">=22.19.0"
+  }
+}

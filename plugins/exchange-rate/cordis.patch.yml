@@ -1,0 +1,4 @@
+# Exchange-rate bundle patch: add the plugin row to the profile composition.
+- insert:
+    - id: exchange-rate
+      name: '@local/exchange-rate'

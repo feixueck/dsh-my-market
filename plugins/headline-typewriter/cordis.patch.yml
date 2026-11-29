@@ -1,0 +1,7 @@
+# 首页标题打字机：独立客户端插件
+- insert:
+    - id: headline-typewriter
+      name: '@local/headline-typewriter'
+      config:
+        enabled: true
+        extraGroups: []

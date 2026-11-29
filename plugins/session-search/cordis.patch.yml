@@ -1,0 +1,4 @@
+# Session-search popup bundle patch: one host row over the profile.
+- insert:
+    - id: session-search-popup
+      name: '@local/session-search'
