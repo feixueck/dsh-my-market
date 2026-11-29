@@ -39,7 +39,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "da76410bd97b46d67d9de433e25b3fed27413a4a",
+            "commit": "b5f57beb5254dc2f59f37e3e8fea2026ff68d354",
             "path": "plugins/exchange-rate"
           }
         }
@@ -70,7 +70,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "da76410bd97b46d67d9de433e25b3fed27413a4a",
+            "commit": "b5f57beb5254dc2f59f37e3e8fea2026ff68d354",
             "path": "plugins/headline-typewriter"
           }
         }
@@ -102,7 +102,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "da76410bd97b46d67d9de433e25b3fed27413a4a",
+            "commit": "b5f57beb5254dc2f59f37e3e8fea2026ff68d354",
             "path": "plugins/plugins-search"
           }
         }
@@ -134,7 +134,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "da76410bd97b46d67d9de433e25b3fed27413a4a",
+            "commit": "b5f57beb5254dc2f59f37e3e8fea2026ff68d354",
             "path": "plugins/session-search"
           }
         }
@@ -165,7 +165,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "da76410bd97b46d67d9de433e25b3fed27413a4a",
+            "commit": "b5f57beb5254dc2f59f37e3e8fea2026ff68d354",
             "path": "plugins/title-model-selector"
           }
         }
@@ -197,7 +197,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "da76410bd97b46d67d9de433e25b3fed27413a4a",
+            "commit": "b5f57beb5254dc2f59f37e3e8fea2026ff68d354",
             "path": "plugins/zsp-balance-bars"
           }
         }
