@@ -15,11 +15,8 @@
   "plugins": [
     {
       "name": "@local/exchange-rate",
-      "title": "汇率换算",
       "description": "侧边栏汇率换算：人民币与东南亚五种货币，实时中间价换算",
       "icon": "icons/exchange-rate.svg",
-      "author": "feixueck",
-      "homepage": "https://github.com/feixueck/dsh-my-market/tree/main/plugins/exchange-rate",
       "repository": {
         "url": "https://github.com/feixueck/dsh-my-market.git",
         "directory": "plugins/exchange-rate"
@@ -35,11 +32,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1795924510,
+          "publishTimestamp": 1795932823,
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "b5f57beb5254dc2f59f37e3e8fea2026ff68d354",
+            "commit": "2b7567d48e5212f34bf5ecded894963aeecb17e9",
             "path": "plugins/exchange-rate"
           }
         }
@@ -47,10 +44,7 @@
     },
     {
       "name": "@local/headline-typewriter",
-      "title": "标题打字机",
       "description": "可配置的新会话首页标题打字机（随机轮播，可开关，可添加自定义标题）",
-      "author": "feixueck",
-      "homepage": "https://github.com/feixueck/dsh-my-market/tree/main/plugins/headline-typewriter",
       "repository": {
         "url": "https://github.com/feixueck/dsh-my-market.git",
         "directory": "plugins/headline-typewriter"
@@ -66,11 +60,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1795924510,
+          "publishTimestamp": 1795932823,
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "b5f57beb5254dc2f59f37e3e8fea2026ff68d354",
+            "commit": "2b7567d48e5212f34bf5ecded894963aeecb17e9",
             "path": "plugins/headline-typewriter"
           }
         }
@@ -78,11 +72,8 @@
     },
     {
       "name": "@local/plugins-search",
-      "title": "插件搜索",
       "description": "插件页搜索标签：按名称、标题或描述搜索已安装的 bundle 和插件",
       "icon": "icons/plugins-search.svg",
-      "author": "feixueck",
-      "homepage": "https://github.com/feixueck/dsh-my-market/tree/main/plugins/plugins-search",
       "repository": {
         "url": "https://github.com/feixueck/dsh-my-market.git",
         "directory": "plugins/plugins-search"
@@ -97,12 +88,12 @@
       },
       "versions": [
         {
-          "version": "1.0.0",
-          "publishTimestamp": 1795924510,
+          "version": "1.0.1",
+          "publishTimestamp": 1796467848,
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "b5f57beb5254dc2f59f37e3e8fea2026ff68d354",
+            "commit": "2b7567d48e5212f34bf5ecded894963aeecb17e9",
             "path": "plugins/plugins-search"
           }
         }
@@ -110,11 +101,8 @@
     },
     {
       "name": "@local/session-search",
-      "title": "会话搜索",
       "description": "快捷键呼出浮动面板：按关键词搜索会话标题与消息内容",
       "icon": "icons/session-search.svg",
-      "author": "feixueck",
-      "homepage": "https://github.com/feixueck/dsh-my-market/tree/main/plugins/session-search",
       "repository": {
         "url": "https://github.com/feixueck/dsh-my-market.git",
         "directory": "plugins/session-search"
@@ -130,11 +118,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1795924510,
+          "publishTimestamp": 1795932823,
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "b5f57beb5254dc2f59f37e3e8fea2026ff68d354",
+            "commit": "2b7567d48e5212f34bf5ecded894963aeecb17e9",
             "path": "plugins/session-search"
           }
         }
@@ -142,10 +130,7 @@
     },
     {
       "name": "@local/title-model-selector",
-      "title": "标题模型选择器",
       "description": "自定义会话标题生成的模型选择器",
-      "author": "feixueck",
-      "homepage": "https://github.com/feixueck/dsh-my-market/tree/main/plugins/title-model-selector",
       "repository": {
         "url": "https://github.com/feixueck/dsh-my-market.git",
         "directory": "plugins/title-model-selector"
@@ -161,11 +146,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1795924510,
+          "publishTimestamp": 1795932823,
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "b5f57beb5254dc2f59f37e3e8fea2026ff68d354",
+            "commit": "2b7567d48e5212f34bf5ecded894963aeecb17e9",
             "path": "plugins/title-model-selector"
           }
         }
@@ -173,11 +158,8 @@
     },
     {
       "name": "@local/zsp-balance-bars",
-      "title": "额度进度条",
       "description": "ZCode Start Plan 账号额度进度条：切到 starter plan 模型时在 composer 自动出现",
       "icon": "icons/zsp-balance-bars.svg",
-      "author": "feixueck",
-      "homepage": "https://github.com/feixueck/dsh-my-market/tree/main/plugins/zsp-balance-bars",
       "repository": {
         "url": "https://github.com/feixueck/dsh-my-market.git",
         "directory": "plugins/zsp-balance-bars"
@@ -193,11 +175,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1795924510,
+          "publishTimestamp": 1795932823,
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "b5f57beb5254dc2f59f37e3e8fea2026ff68d354",
+            "commit": "2b7567d48e5212f34bf5ecded894963aeecb17e9",
             "path": "plugins/zsp-balance-bars"
           }
         }
@@ -205,22 +187,13 @@
     },
     {
       "name": "dsh-super-kanban",
-      "title": "AI 任务看板",
-      "description": "从会话提取任务，跟踪进度和验收",
-      "author": "topmindspace",
-      "homepage": "https://github.com/topmindspace/dsh-super-kanban",
       "metadata": {
-        "category": "ai",
-        "keywords": [
-          "看板",
-          "任务",
-          "kanban"
-        ]
+        "category": "ai"
       },
       "versions": [
         {
           "version": "0.11.1",
-          "publishTimestamp": 1795924510,
+          "publishTimestamp": 1796467848,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmmirror.com"
