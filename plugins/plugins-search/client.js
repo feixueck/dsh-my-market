@@ -3,10 +3,8 @@
 // Contributes one slot entry:
 //   `plugins.tab` -> a "搜索" tab on the Plugins page, listing every bundle and
 //   plugin row the Host reports through the `pluginManager` Remote, filtered by
-//   a live search box (name, localized title, and description match).
-//
-// Read-only by design: the tab never mutates the profile; enable / uninstall
-// stay on the official pages.
+//   a live search box (name, localized title, and description match), with
+//   inline enable / disable and uninstall controls.
 //
 // The factory stays side-effect-free: every registration, dictionary, and
 // stylesheet lives inside `apply` and is disposed with the owning context.
@@ -41,6 +39,18 @@ window.__ModuleLoader__.load({
       removeOk: '已卸载',
       removeRestart: '已卸载，重启 DSH 后完全生效',
       removeFailed: '卸载失败：{reason}',
+      enable: '启用',
+      disable: '禁用',
+      enabling: '正在启用…',
+      disabling: '正在禁用…',
+      enableOk: '已启用',
+      disableOk: '已禁用',
+      enableRestart: '已启用，重启 DSH 后生效',
+      disableRestart: '已禁用，重启 DSH 后生效',
+      toggleOverridden: '操作已被更高优先级配置覆盖',
+      toggleCancelled: '操作已取消',
+      toggleFailed: '操作失败：{reason}',
+      readOnlyTip: '该插件为只读，无法切换状态',
     };
 
     const en = {
@@ -64,6 +74,18 @@ window.__ModuleLoader__.load({
       removeOk: 'Uninstalled',
       removeRestart: 'Uninstalled; restart DSH to fully apply',
       removeFailed: 'Uninstall failed: {reason}',
+      enable: 'Enable',
+      disable: 'Disable',
+      enabling: 'Enabling…',
+      disabling: 'Disabling…',
+      enableOk: 'Enabled',
+      disableOk: 'Disabled',
+      enableRestart: 'Enabled; restart DSH to apply',
+      disableRestart: 'Disabled; restart DSH to apply',
+      toggleOverridden: 'Overridden by a higher-priority configuration',
+      toggleCancelled: 'Cancelled',
+      toggleFailed: 'Action failed: {reason}',
+      readOnlyTip: 'Read-only; cannot toggle',
     };
 
     // ─── Styles ─────────────────────────────────────────────────────────────
@@ -172,6 +194,32 @@ window.__ModuleLoader__.load({
   text-align: center;
   color: var(--dsw-alias-label-secondary);
   font-size: 13px;
+}
+.ps-toggle {
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ps-toggle:hover:not(:disabled) {
+  background: var(--dsw-alias-bg-layer-2);
+}
+.ps-toggle-enable {
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 50%, transparent);
+  color: var(--dsw-alias-brand-primary);
+}
+.ps-toggle-enable:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
+}
+.ps-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 .ps-uninstall {
   margin-left: 8px;
@@ -283,20 +331,48 @@ window.__ModuleLoader__.load({
 
     // ─── One searchable row ────────────────────────────────────────────────
     function PluginRow(props) {
-      const { item, t, onUninstall, onRemoved } = props;
-      const [busy, setBusy] = React.useState(false);
+      const { item, t, onToggle, onUninstall, onChanged, onRemoved } = props;
+      const [busy, setBusy] = React.useState(false); // false | 'toggling' | 'removing'
       const [note, setNote] = React.useState(null); // { kind: 'ok'|'restart'|'error', text }
+
+      const toggle = () => {
+        if (busy || item.readOnlyReason) return;
+        const nextEnabled = !item.enabled;
+        setBusy('toggling');
+        setNote(null);
+        Promise.resolve(onToggle(item, nextEnabled))
+          .then((result) => {
+            setBusy(false);
+            const app = result && result.application;
+            if (app === 'cancelled') {
+              setNote({ kind: 'restart', text: t('toggleCancelled') });
+            } else if (app === 'overridden') {
+              setNote({ kind: 'restart', text: t('toggleOverridden') });
+            } else if (app === 'restart-required' || (result && result.restartRequired === true)) {
+              setNote({ kind: 'restart', text: t(nextEnabled ? 'enableRestart' : 'disableRestart') });
+            } else {
+              setNote({ kind: 'ok', text: t(nextEnabled ? 'enableOk' : 'disableOk') });
+            }
+            if (typeof onChanged === 'function') onChanged();
+          })
+          .catch((error) => {
+            setBusy(false);
+            const reason = error && typeof error.message === 'string' ? error.message : String(error);
+            setNote({ kind: 'error', text: t('toggleFailed', { reason }) });
+          });
+      };
 
       const uninstall = () => {
         if (busy) return;
         if (!window.confirm(t('uninstallConfirm', { name: item.title || item.name }))) return;
-        setBusy(true);
+        setBusy('removing');
         setNote(null);
         Promise.resolve(onUninstall(item))
           .then((result) => {
             setBusy(false);
-            const restart = result && result.restartRequired === true;
-            setNote({ kind: restart ? 'restart' : 'ok', text: restart ? t('removeRestart') : t('removeOk') });
+            const restart = result && (result.restartRequired === true || result.application === 'restart-required');
+            setNote({ kind: 'restart', text: restart ? t('removeRestart') : t('removeOk') });
+            if (!restart) setNote({ kind: 'ok', text: t('removeOk') });
             if (typeof onRemoved === 'function') onRemoved();
           })
           .catch((error) => {
@@ -312,6 +388,11 @@ window.__ModuleLoader__.load({
           ? h('span', { className: 'ps-badge ps-badge-on', key: 'state' }, t('enabled'))
           : h('span', { className: 'ps-badge ps-badge-off', key: 'state' }, t('disabled'))
       );
+
+      const toggleLabel = busy === 'toggling'
+        ? t(item.enabled ? 'disabling' : 'enabling')
+        : t(item.enabled ? 'disable' : 'enable');
+
       return h(
         'div',
         { className: 'ps-row' + (note && note.kind === 'error' ? ' ps-row-error' : '') },
@@ -323,6 +404,17 @@ window.__ModuleLoader__.load({
           item.kind === 'official' ? h('span', { className: 'ps-tag' }, t('official')) : null,
           item.kind === 'local' ? h('span', { className: 'ps-tag' }, t('local')) : null,
           badges,
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'ps-toggle' + (item.enabled ? '' : ' ps-toggle-enable'),
+              onClick: toggle,
+              disabled: Boolean(busy) || Boolean(item.readOnlyReason),
+              title: item.readOnlyReason ? t('readOnlyTip') : item.name,
+            },
+            toggleLabel
+          ),
           item.removable
             ? h(
                 'button',
@@ -330,10 +422,10 @@ window.__ModuleLoader__.load({
                   type: 'button',
                   className: 'ps-uninstall',
                   onClick: uninstall,
-                  disabled: busy,
+                  disabled: Boolean(busy),
                   title: item.name,
                 },
-                busy ? t('removing') : t('uninstall')
+                busy === 'removing' ? t('removing') : t('uninstall')
               )
             : null
         ),
@@ -345,7 +437,7 @@ window.__ModuleLoader__.load({
 
     // ─── The search tab ────────────────────────────────────────────────────
     function SearchTab(props) {
-      const { t, loadAll, uninstallBundle } = props;
+      const { t, loadAll, toggleEnabled, uninstallBundle } = props;
       const [query, setQuery] = React.useState('');
       const [items, setItems] = React.useState(null); // null = not loaded yet
       const [status, setStatus] = React.useState('loading'); // loading | ready | error
@@ -406,7 +498,11 @@ window.__ModuleLoader__.load({
               key: item.key,
               item,
               t,
+              onToggle: toggleEnabled,
               onUninstall: uninstallBundle,
+              onChanged: () => {
+                setTimeout(load, 150);
+              },
               onRemoved: () => {
                 // Refresh the list after a short delay so the removed plugin
                 // disappears (the Host change event may take a moment).
@@ -488,6 +584,7 @@ window.__ModuleLoader__.load({
               || '';
             rows.push({
               key: `bundle:${bundle.name}`,
+              type: 'bundle',
               name: bundle.name,
               title,
               description,
@@ -495,6 +592,7 @@ window.__ModuleLoader__.load({
               enabled: bundle.enabled === true,
               kind: bundle.official === true ? 'official' : 'local',
               removable: bundle.removable === true,
+              readOnlyReason: bundle.readOnlyReason || null,
             });
           }
 
@@ -517,17 +615,38 @@ window.__ModuleLoader__.load({
             const description = resolveLocalized(plugin.meta && plugin.meta.description, languages) || '';
             rows.push({
               key: `plugin:${name}`,
+              type: 'plugin',
+              entryId: plugin.entryId || name,
               name: plugin.moduleName || name,
               title,
               description,
               version: null,
               enabled: plugin.enabled === true,
               kind: 'official',
+              removable: false,
+              readOnlyReason: plugin.readOnlyReason || null,
             });
           }
 
           rows.sort((a, b) => a.title.localeCompare(b.title));
           return rows;
+        };
+
+        // Enable or disable one bundle or standalone plugin through the manager Remote.
+        const toggleEnabled = async (item, nextEnabled) => {
+          const answer = item.type === 'plugin'
+            ? await ctx.remote.pluginManager.setPluginEnabled(item.entryId, nextEnabled)
+            : await ctx.remote.pluginManager.setBundleEnabled(item.name, nextEnabled);
+          if (answer && answer.ok === false) {
+            const detail = answer.error && (answer.error.message || answer.error.diagnostic || answer.error.code);
+            throw new Error(detail || 'toggle-failed');
+          }
+          const value = answer && answer.value ? answer.value : answer;
+          if (value && value.application === 'failed') {
+            const detail = value.error && (value.error.diagnostic || value.error.code);
+            throw new Error(detail || 'toggle-failed');
+          }
+          return value;
         };
 
         // Uninstall one installed bundle through the manager Remote. The
@@ -538,7 +657,12 @@ window.__ModuleLoader__.load({
             const detail = answer.error && (answer.error.diagnostic || answer.error.code);
             throw new Error(detail || 'remove-bundle-failed');
           }
-          return answer && answer.value ? answer.value : answer;
+          const value = answer && answer.value ? answer.value : answer;
+          if (value && value.application === 'failed') {
+            const detail = value.error && (value.error.diagnostic || value.error.code);
+            throw new Error(detail || 'remove-bundle-failed');
+          }
+          return value;
         };
 
         ctx.slots.inject('plugins.tab', () =>
@@ -548,7 +672,7 @@ window.__ModuleLoader__.load({
               id: TAB_ID,
               label: () => t('tab'),
               locale: NS,
-              inject: () => ({ t, loadAll, uninstallBundle }),
+              inject: () => ({ t, loadAll, toggleEnabled, uninstallBundle }),
             },
             SearchTab
           )
