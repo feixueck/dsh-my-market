@@ -1,0 +1,14 @@
+# Bundle patch layer for dsh-at-file-everything (HTTP 直连增强版).
+#
+# 插入 file-reference-everything 行，并禁用宿主的 file-reference-local，
+# 保证 ctx.fileReferences 只有一个提供者。
+#
+# ORDERING MATTERS: 本 patch 只能禁用更早 bundle 层已声明的行，
+# 因此 dsh-at-file-everything 必须排在挂载 file-reference-local 的 bundle
+# （@deepseek-ai/dsh-web-app）之后。`dsh plugin add` 默认追加到末尾，满足此条件。
+- insert:
+    - id: file-reference-everything
+      name: dsh-at-file-everything
+
+- id: file-reference-local
+  disabled: true

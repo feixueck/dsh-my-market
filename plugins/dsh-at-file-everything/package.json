@@ -1,0 +1,79 @@
+{
+  "name": "dsh-at-file-everything",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Everything 索引驱动的 @文件 补全与 find_files 工具（本机 HTTP 直连 + 内存索引增强版，毫秒级响应）",
+  "icon": "assets/icon-180.png",
+  "license": "MIT",
+  "author": "leaf (原版) / feixueck (HTTP 直连增强)",
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./config": {
+      "default": "./lib/config.js"
+    },
+    "./pure": {
+      "default": "./lib/pure.js"
+    },
+    "./tool": {
+      "default": "./lib/tool.js"
+    },
+    "./client": {
+      "default": "./lib/client.cjs.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "bin",
+    "assets",
+    "cordis.patch.yml",
+    "dsh.plugin.json",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "os": [
+    "win32"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.3 <0.3.0",
+    "node": ">=22.19.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings-plugins",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.2 <4.0.5-0 || >=4.0.5-alpha.1 <4.1.0-0 || >=4.1.0-rc.1 <5.0.0-0",
+    "@deepseek-ai/dsh-file-reference": ">=0.1.5-rc.3 <0.1.6-0 || >=0.1.6-alpha.1 <0.1.7-0 || >=0.1.7-rc.1 <0.2.0-0 || >=0.2.0-rc.1 <0.2.1-0 || >=0.2.1-rc.1",
+    "@deepseek-ai/dsh-tools": ">=0.1.5-rc.1",
+    "@deepseek-ai/schemastery": ">=3.18.4 <3.18.5-0 || >=3.18.5-alpha.1 <3.19.0-0 || >=3.19.0-rc.1 <4.0.0-0"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "everything",
+    "es.exe",
+    "file-reference",
+    "autocomplete",
+    "find-files",
+    "http",
+    "windows"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/feixueck/dsh-my-market.git",
+    "directory": "plugins/dsh-at-file-everything"
+  }
+}
