@@ -14,6 +14,8 @@ var PERF_LOG = join(homedir(), ".dsh", "at-file-perf.log");
 var STATE_TS = new WeakMap();
 var WS_INDEX = new Map();
 var WS_INFLIGHT = new Map();
+var LAST_ACTIVE_AGENT = null;
+var SEARCH_ROUTE = "/dsh-at-file-everything/api/search";
 var NL = String.fromCharCode(10);
 var Q = String.fromCharCode(34);
 var BS = String.fromCharCode(92);
@@ -944,6 +946,7 @@ var EverythingFileReferenceService = class extends FileReferenceService {
   }
   async list(agent, query, signal) {
     if (signal.aborted) return [];
+    LAST_ACTIVE_AGENT = agent;
     const tList = performance.now();
     try {
       if (query.includes(String.fromCharCode(39))) return [];
@@ -1135,7 +1138,12 @@ var EverythingFileReferenceService = class extends FileReferenceService {
    * @param agent - agent to install the prompt sections for.
    */
   installPrompt(agent) {
+    LAST_ACTIVE_AGENT = agent;
     if (this.prompts.has(agent)) return;
+    setTimeout(() => {
+      const ac = new AbortController();
+      this.stateFor(agent, ac.signal).then((s) => s ? this.ensureWorkspaceIndex(s, ac.signal) : null).catch(() => {});
+    }, 300);
     const fiber = agent.ctx.inject(["systemPrompt", "tools"], (scope) => {
       scope.systemPrompt.section({
         name: "context:file-reference",
@@ -1166,6 +1174,7 @@ function apply(ctx, config = Config({})) {
   });
   ctx.inject?.(["webServer"], (scope) => {
     installStatusRoute(scope, () => service.live("esCommand"), () => service.live("extraPathDirectories"));
+    installSearchRoute(scope, service, ctx);
   });
   ctx.inject?.(["tools"], (scope) => {
     const tool = buildFindFilesTool(
@@ -1210,6 +1219,57 @@ function installStatusRoute(scope, esCommand, extraPathDirectories) {
     "dsh-at-file-everything: es.exe status route"
   );
 }
+function installSearchRoute(scope, service, ctx) {
+  const web = scope.webServer;
+  if (!isWebServer(web)) return;
+  scope.effect(
+    () => web.register({
+      kind: "exact",
+      path: SEARCH_ROUTE,
+      handler: async (req, res) => {
+        const t0 = performance.now();
+        try {
+          const urlObj = new URL(req.url || SEARCH_ROUTE, "http://127.0.0.1");
+          const q = urlObj.searchParams.get("q") ?? "";
+          const requestedCwd = urlObj.searchParams.get("cwd") ?? "";
+          const agents = ctx.agents?.list?.() ?? [];
+          let target = null;
+          if (requestedCwd !== "") {
+            for (const candidate of agents) {
+              const st = service.states.get(candidate);
+              if (st && st.cwd.toLowerCase() === requestedCwd.toLowerCase()) {
+                target = candidate;
+                break;
+              }
+            }
+          }
+          if (target === null && LAST_ACTIVE_AGENT !== null && agents.includes(LAST_ACTIVE_AGENT)) {
+            target = LAST_ACTIVE_AGENT;
+          }
+          if (target === null && agents.length > 0) {
+            target = agents[agents.length - 1];
+          }
+          if (target === null) {
+            res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+            res.end(JSON.stringify({ results: [], cwd: "", ms: Math.round(performance.now() - t0), error: "no-active-agent" }));
+            return;
+          }
+          const ac = new AbortController();
+          req.on?.("close", () => ac.abort());
+          const results = await service.list(target, q, ac.signal);
+          const cwd = service.states.get(target)?.cwd ?? "";
+          const ms = Math.round(performance.now() - t0);
+          res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+          res.end(JSON.stringify({ results, cwd, ms, count: results.length }));
+        } catch (error) {
+          res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+          res.end(JSON.stringify({ results: [], error: describe(error), ms: Math.round(performance.now() - t0) }));
+        }
+      }
+    }),
+    "dsh-at-file-everything: # file search route"
+  );
+}
 function isWebServer(value) {
   return value !== null && typeof value === "object" && typeof value.register === "function";
 }
@@ -1224,6 +1284,7 @@ export {
   Config,
   EverythingFileReferenceService,
   FILE_SEARCH_PROMPT,
+  SEARCH_ROUTE,
   STATUS_ROUTE,
   TOOL_NAME,
   apply,

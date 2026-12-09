@@ -465,6 +465,11 @@ function apply(ctx) {
   const forms = typeof ctx.get === "function" ? ctx.get("configForms") : void 0;
   const settingsScope = () => isFormsService(forms) ? resolveSettingsScope(forms) : void 0;
   const dispositions = [];
+  try {
+    dispositions.push(installHashPicker());
+  } catch (error) {
+    console.error("[dsh-at-file-everything] hash picker failed to install:", error);
+  }
   for (const slotName of ["plugins.bundle.config", "plugins.row.config"]) {
     const key = slotName === "plugins.bundle.config" ? NAMESPACE : `${NAMESPACE}#file-reference-everything`;
     try {
@@ -526,6 +531,272 @@ function resolveSettingsScope(forms) {
 }
 function isFormsService(value) {
   return value !== null && typeof value === "object" && typeof value.get === "function";
+}
+function installHashPicker() {
+  if (typeof document === "undefined" || typeof window === "undefined") {
+    return () => {};
+  }
+  const STYLE_ID = "dsh-at-file-everything-hash-style";
+  if (!document.getElementById(STYLE_ID)) {
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    style.textContent = `
+.dsh-afe-pop{position:fixed;z-index:2147483645;width:min(620px,calc(100vw - 32px));max-height:320px;display:flex;flex-direction:column;background:var(--dsw-alias-bg-l1,#1c1d22);border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.14));border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.42);overflow:hidden;font-family:var(--dsw-font-sans,system-ui,-apple-system,sans-serif);color:var(--dsw-alias-label-primary,#eef0f4)}
+.dsh-afe-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;font-size:12px;border-bottom:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.08));color:var(--dsw-alias-label-tertiary,#9aa0aa)}
+.dsh-afe-badge{font-family:monospace;font-size:11px;opacity:.9}
+.dsh-afe-list{overflow-y:auto;max-height:248px;padding:4px}
+.dsh-afe-item{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:13px;line-height:1.35}
+.dsh-afe-item[data-active="true"]{background:var(--dsw-alias-bg-l2,rgba(255,255,255,.1))}
+.dsh-afe-icon{flex:0 0 auto;font-size:13px;opacity:.85}
+.dsh-afe-name{font-weight:600;white-space:nowrap}
+.dsh-afe-dir{color:var(--dsw-alias-label-tertiary,#8b919c);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto}
+.dsh-afe-empty{padding:14px 12px;font-size:12px;color:var(--dsw-alias-label-tertiary,#8b919c)}
+.dsh-afe-foot{padding:5px 12px;font-size:11px;color:var(--dsw-alias-label-tertiary,#8b919c);border-top:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.08));display:flex;justify-content:space-between;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+`;
+    document.head.appendChild(style);
+  }
+  const pop = document.createElement("div");
+  pop.className = "dsh-afe-pop";
+  pop.style.display = "none";
+  pop.setAttribute("data-dsh-afe-picker", "1");
+  const head = document.createElement("div");
+  head.className = "dsh-afe-head";
+  const titleEl = document.createElement("span");
+  titleEl.textContent = "# 文件极速检索 (Everything)";
+  const badgeEl = document.createElement("span");
+  badgeEl.className = "dsh-afe-badge";
+  head.append(titleEl, badgeEl);
+  const listEl = document.createElement("div");
+  listEl.className = "dsh-afe-list";
+  const foot = document.createElement("div");
+  foot.className = "dsh-afe-foot";
+  const cwdEl = document.createElement("span");
+  const hintEl = document.createElement("span");
+  hintEl.textContent = "↑↓ 选择 · Enter/Tab 插入 @路径 · Esc 关闭";
+  foot.append(cwdEl, hintEl);
+  pop.append(head, listEl, foot);
+  document.body.appendChild(pop);
+
+  let visible = false;
+  let items = [];
+  let activeIndex = 0;
+  let currentTarget = null;
+  let composing = false;
+  let reqSeq = 0;
+  let abortCtrl = null;
+
+  function hide() {
+    visible = false;
+    pop.style.display = "none";
+    items = [];
+    activeIndex = 0;
+    currentTarget = null;
+    if (abortCtrl) { try { abortCtrl.abort(); } catch {} abortCtrl = null; }
+  }
+  function isComposer(el) {
+    if (!el || !(el instanceof HTMLElement)) return false;
+    if (el.closest("[data-dsh-afe-picker]")) return false;
+    if (el.tagName === "TEXTAREA") return !el.readOnly && !el.disabled;
+    return el.isContentEditable;
+  }
+  function readHashBeforeCursor(el) {
+    if (el.tagName === "TEXTAREA") {
+      const pos = el.selectionStart ?? el.value.length;
+      const before = el.value.slice(0, pos);
+      const m = before.match(/(?:^|[\s\n])#([^\s#]*)$/);
+      if (!m) return null;
+      return { kind: "textarea", el, query: m[1], hashStart: pos - m[1].length - 1, end: pos };
+    }
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || !sel.isCollapsed) return null;
+    const node = sel.anchorNode;
+    if (!node || node.nodeType !== Node.TEXT_NODE) return null;
+    const offset = sel.anchorOffset;
+    const before = (node.textContent || "").slice(0, offset);
+    const m = before.match(/(?:^|[\s\n])#([^\s#]*)$/);
+    if (!m) return null;
+    return { kind: "ce", el, node, query: m[1], startOffset: offset - m[1].length - 1, endOffset: offset };
+  }
+  function positionPop(el) {
+    const rect = el.getBoundingClientRect();
+    const left = Math.max(12, Math.min(rect.left, window.innerWidth - 636));
+    pop.style.left = `${left}px`;
+    if (rect.top > 240) {
+      pop.style.top = "auto";
+      pop.style.bottom = `${window.innerHeight - rect.top + 8}px`;
+    } else {
+      pop.style.bottom = "auto";
+      pop.style.top = `${rect.bottom + 8}px`;
+    }
+  }
+  function render() {
+    listEl.textContent = "";
+    if (items.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "dsh-afe-empty";
+      empty.textContent = "工作区内无匹配文件";
+      listEl.appendChild(empty);
+      return;
+    }
+    items.forEach((item, idx) => {
+      const row = document.createElement("div");
+      row.className = "dsh-afe-item";
+      row.setAttribute("data-active", idx === activeIndex ? "true" : "false");
+      const icon = document.createElement("span");
+      icon.className = "dsh-afe-icon";
+      icon.textContent = item.kind === "directory" ? "\u{1F4C1}" : "\u{1F4C4}";
+      const slash = item.path.lastIndexOf("/");
+      const fileName = slash >= 0 ? item.path.slice(slash + 1) : item.path;
+      const dirPart = slash >= 0 ? item.path.slice(0, slash + 1) : "";
+      const nameEl = document.createElement("span");
+      nameEl.className = "dsh-afe-name";
+      nameEl.textContent = fileName;
+      const dirEl = document.createElement("span");
+      dirEl.className = "dsh-afe-dir";
+      dirEl.textContent = dirPart;
+      row.append(icon, nameEl, dirEl);
+      row.addEventListener("mouseenter", () => {
+        activeIndex = idx;
+        for (let i = 0; i < listEl.children.length; i++) {
+          listEl.children[i].setAttribute("data-active", i === idx ? "true" : "false");
+        }
+      });
+      row.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        pick(idx);
+      });
+      listEl.appendChild(row);
+    });
+    const activeNode = listEl.children[activeIndex];
+    if (activeNode && typeof activeNode.scrollIntoView === "function") {
+      activeNode.scrollIntoView({ block: "nearest" });
+    }
+  }
+  function pick(idx) {
+    const item = items[idx];
+    const target = currentTarget;
+    if (!item || !target) { hide(); return; }
+    const formatted = item.path.includes(" ") ? `@"${item.path}" ` : `@${item.path} `;
+    hide();
+    if (target.kind === "textarea") {
+      const el = target.el;
+      const val = el.value;
+      const next = val.slice(0, target.hashStart) + formatted + val.slice(target.end);
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
+      if (setter) setter.call(el, next);
+      else el.value = next;
+      const nextPos = target.hashStart + formatted.length;
+      el.focus();
+      el.setSelectionRange(nextPos, nextPos);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
+    const el = target.el;
+    const sel = window.getSelection();
+    const range = document.createRange();
+    range.setStart(target.node, target.startOffset);
+    range.setEnd(target.node, target.endOffset);
+    sel.removeAllRanges();
+    sel.addRange(range);
+    el.focus();
+    if (!document.execCommand("insertText", false, formatted)) {
+      range.deleteContents();
+      const tn = document.createTextNode(formatted);
+      range.insertNode(tn);
+      range.setStartAfter(tn);
+      range.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      el.dispatchEvent(new InputEvent("input", { bubbles: true, data: formatted, inputType: "insertText" }));
+    }
+  }
+  async function syncFromActive() {
+    if (composing) return;
+    const el = document.activeElement;
+    if (!isComposer(el)) { if (visible) hide(); return; }
+    const target = readHashBeforeCursor(el);
+    if (!target) { if (visible) hide(); return; }
+    currentTarget = target;
+    positionPop(el);
+    visible = true;
+    pop.style.display = "flex";
+    const mySeq = ++reqSeq;
+    if (abortCtrl) { try { abortCtrl.abort(); } catch {} }
+    abortCtrl = new AbortController();
+    const t0 = performance.now();
+    try {
+      const res = await fetch(`/dsh-at-file-everything/api/search?q=${encodeURIComponent(target.query)}`, {
+        signal: abortCtrl.signal,
+        cache: "no-store"
+      });
+      if (!res.ok || mySeq !== reqSeq) return;
+      const data = await res.json();
+      if (mySeq !== reqSeq || !visible) return;
+      items = Array.isArray(data.results) ? data.results : [];
+      activeIndex = 0;
+      const clientMs = Math.round(performance.now() - t0);
+      badgeEl.textContent = `${data.ms ?? clientMs} ms · ${items.length} 条`;
+      cwdEl.textContent = data.cwd || "";
+      render();
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+      if (mySeq === reqSeq && visible) {
+        badgeEl.textContent = "查询失败";
+        items = [];
+        render();
+      }
+    }
+  }
+  const onInput = (e) => { if (!e.isComposing) syncFromActive(); };
+  const onCompStart = () => { composing = true; };
+  const onCompEnd = () => { composing = false; setTimeout(syncFromActive, 0); };
+  const onKeyUp = (e) => {
+    if (composing) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "Home" || e.key === "End") syncFromActive();
+  };
+  const onKeyDown = (e) => {
+    if (!visible) return;
+    if (e.key === "Escape") {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      hide();
+      return;
+    }
+    if (items.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      activeIndex = (activeIndex + 1) % items.length;
+      render();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      activeIndex = (activeIndex - 1 + items.length) % items.length;
+      render();
+    } else if (e.key === "Enter" || e.key === "Tab") {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      pick(activeIndex);
+    }
+  };
+  const onMouseDown = (e) => {
+    if (visible && e.target instanceof Node && !pop.contains(e.target)) {
+      const active = document.activeElement;
+      if (!active || !active.contains(e.target)) hide();
+    }
+  };
+  document.addEventListener("input", onInput, true);
+  document.addEventListener("compositionstart", onCompStart, true);
+  document.addEventListener("compositionend", onCompEnd, true);
+  document.addEventListener("keyup", onKeyUp, true);
+  document.addEventListener("keydown", onKeyDown, true);
+  document.addEventListener("mousedown", onMouseDown, true);
+  return () => {
+    hide();
+    document.removeEventListener("input", onInput, true);
+    document.removeEventListener("compositionstart", onCompStart, true);
+    document.removeEventListener("compositionend", onCompEnd, true);
+    document.removeEventListener("keyup", onKeyUp, true);
+    document.removeEventListener("keydown", onKeyDown, true);
+    document.removeEventListener("mousedown", onMouseDown, true);
+    pop.remove();
+  };
 }
     return module.exports;
   },
