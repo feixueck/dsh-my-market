@@ -1,6 +1,6 @@
 {
   "name": "dsh-at-file-everything",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "type": "module",
   "description": "Everything 索引驱动的 #极速文件浮层 + @文件 补全与 find_files 工具（本机 HTTP 直连 + 内存索引，毫秒级响应）",

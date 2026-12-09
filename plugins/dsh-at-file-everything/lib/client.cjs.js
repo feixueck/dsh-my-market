@@ -24,6 +24,23 @@ var __copyProps = (to, from, except, desc) => {
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
 // src/client.ts
+// ===== # picker debug logger (v0.3.2) =====
+var AFE_LOG_KEY = "dsh-afe-debug-log";
+var AFE_MAX = 400;
+function afeLog(tag, detail) {
+  try {
+    var line = "[" + new Date().toISOString() + "] " + tag + (detail === undefined ? "" : " " + JSON.stringify(detail));
+    console.log("[dsh-afe] " + line);
+    var arr = [];
+    try { arr = JSON.parse(localStorage.getItem(AFE_LOG_KEY) || "[]"); } catch (e) { arr = []; }
+    arr.push(line);
+    if (arr.length > AFE_MAX) arr = arr.slice(arr.length - AFE_MAX);
+    localStorage.setItem(AFE_LOG_KEY, JSON.stringify(arr));
+  } catch (e) {}
+}
+window.__dshAfeLog = afeLog;
+window.__dshAfeDump = function () { try { return JSON.parse(localStorage.getItem(AFE_LOG_KEY) || "[]"); } catch (e) { return []; } };
+
 var client_exports = {};
 __export(client_exports, {
   COPY: () => COPY,
@@ -461,6 +478,7 @@ async function writeAndVerifyText(scope, field, value) {
   }
 }
 function apply(ctx) {
+  afeLog("APPLY_ENTER", { hasDocument: typeof document !== "undefined", href: typeof location !== "undefined" ? location.href : "" });
   const copy = copyFor(activeLanguage(ctx));
   const forms = typeof ctx.get === "function" ? ctx.get("configForms") : void 0;
   const settingsScope = () => isFormsService(forms) ? resolveSettingsScope(forms) : void 0;
@@ -533,7 +551,9 @@ function isFormsService(value) {
   return value !== null && typeof value === "object" && typeof value.get === "function";
 }
 function installHashPicker() {
+  afeLog("PICKER_ENTER");
   if (typeof document === "undefined" || typeof window === "undefined") {
+    afeLog("PICKER_ABORT", "no document/window");
     return () => {};
   }
   const STYLE_ID = "dsh-at-file-everything-hash-style";
@@ -711,11 +731,25 @@ function installHashPicker() {
     }
   }
   async function syncFromActive() {
-    if (composing) return;
+    if (composing) { afeLog("SYNC_SKIP", "composing"); return; }
     const el = document.activeElement;
-    if (!isComposer(el)) { if (visible) hide(); return; }
+    if (!el) { afeLog("SYNC_SKIP", "no activeElement"); if (visible) hide(); return; }
+    const elTag = el.tagName || "?";
+    if (!isComposer(el)) {
+      afeLog("SYNC_NOT_COMPOSER", { tag: elTag, ce: !!el.isContentEditable, cls: String(el.className || "").slice(0, 60) });
+      if (visible) hide();
+      return;
+    }
     const target = readHashBeforeCursor(el);
-    if (!target) { if (visible) hide(); return; }
+    if (!target) {
+      const tail = elTag === "TEXTAREA" || elTag === "INPUT"
+        ? String(el.value || "").slice(-30)
+        : String((window.getSelection()?.anchorNode?.textContent || "")).slice(-30);
+      afeLog("SYNC_NO_HASH", { tag: elTag, tail });
+      if (visible) hide();
+      return;
+    }
+    afeLog("SYNC_HASH_HIT", { query: target.query });
     currentTarget = target;
     positionPop(el);
     visible = true;
@@ -724,21 +758,22 @@ function installHashPicker() {
     if (abortCtrl) { try { abortCtrl.abort(); } catch {} }
     abortCtrl = new AbortController();
     const t0 = performance.now();
+    const url = `/dsh-at-file-everything/api/search?q=${encodeURIComponent(target.query)}`;
     try {
-      const res = await fetch(`/dsh-at-file-everything/api/search?q=${encodeURIComponent(target.query)}`, {
-        signal: abortCtrl.signal,
-        cache: "no-store"
-      });
+      const res = await fetch(url, { signal: abortCtrl.signal, cache: "no-store" });
+      const clientMs = Math.round(performance.now() - t0);
+      afeLog("FETCH_DONE", { status: res.status, ok: res.ok, clientMs, seq: mySeq, cur: reqSeq });
       if (!res.ok || mySeq !== reqSeq) return;
       const data = await res.json();
-      if (mySeq !== reqSeq || !visible) return;
+      if (mySeq !== reqSeq || !visible) { afeLog("FETCH_STALE"); return; }
       items = Array.isArray(data.results) ? data.results : [];
       activeIndex = 0;
-      const clientMs = Math.round(performance.now() - t0);
+      afeLog("RENDER", { count: items.length, serverMs: data.ms, cwd: data.cwd, err: data.error });
       badgeEl.textContent = `${data.ms ?? clientMs} ms · ${items.length} 条`;
       cwdEl.textContent = data.cwd || "";
       render();
     } catch (e) {
+      afeLog("FETCH_ERR", { name: e && e.name, msg: String(e && e.message || e) });
       if (e && e.name === "AbortError") return;
       if (mySeq === reqSeq && visible) {
         badgeEl.textContent = "查询失败";
@@ -747,7 +782,16 @@ function installHashPicker() {
       }
     }
   }
-  const onInput = (e) => { if (!e.isComposing) syncFromActive(); };
+  const onInput = (e) => {
+    if (e.isComposing) return;
+    const t = e.target;
+    const tag = t && t.tagName ? t.tagName : "?";
+    const editable = t && (tag === "TEXTAREA" || tag === "INPUT" || (t.isContentEditable ? "CE" : "no"));
+    const val = tag === "TEXTAREA" || tag === "INPUT" ? String(t.value || "").slice(-40) : "";
+    const hit = readHashBeforeCursor(t);
+    afeLog("INPUT", { tag, editable, tail: val, hashHit: !!hit, query: hit ? hit.query : null });
+    syncFromActive();
+  };
   const onCompStart = () => { composing = true; };
   const onCompEnd = () => { composing = false; setTimeout(syncFromActive, 0); };
   const onKeyUp = (e) => {
@@ -781,6 +825,7 @@ function installHashPicker() {
       if (!active || !active.contains(e.target)) hide();
     }
   };
+  afeLog("PICKER_LISTENERS_ATTACHED", { popInDom: !!document.querySelector('[data-dsh-afe-picker]') });
   document.addEventListener("input", onInput, true);
   document.addEventListener("compositionstart", onCompStart, true);
   document.addEventListener("compositionend", onCompEnd, true);

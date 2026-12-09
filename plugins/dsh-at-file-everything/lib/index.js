@@ -11,6 +11,10 @@ import { homedir, tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import * as nodeHttp from "node:http";
 var PERF_LOG = join(homedir(), ".dsh", "at-file-perf.log");
+var HASH_LOG = join(homedir(), ".dsh", "at-file-hash.log");
+function hashLog(line) {
+  appendFile(HASH_LOG, "[" + new Date().toISOString() + "] " + line + NL, "utf8").catch(() => {});
+}
 var STATE_TS = new WeakMap();
 var WS_INDEX = new Map();
 var WS_INFLIGHT = new Map();
@@ -1228,6 +1232,7 @@ function installSearchRoute(scope, service, ctx) {
       path: SEARCH_ROUTE,
       handler: async (req, res) => {
         const t0 = performance.now();
+        hashLog("REQ_IN " + String(req.url || ""));
         try {
           const urlObj = new URL(req.url || SEARCH_ROUTE, "http://127.0.0.1");
           const q = urlObj.searchParams.get("q") ?? "";
@@ -1251,6 +1256,7 @@ function installSearchRoute(scope, service, ctx) {
           }
           if (target === null) {
             res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+            hashLog("RES_NO_AGENT");
             res.end(JSON.stringify({ results: [], cwd: "", ms: Math.round(performance.now() - t0), error: "no-active-agent" }));
             return;
           }
@@ -1259,10 +1265,12 @@ function installSearchRoute(scope, service, ctx) {
           const results = await service.list(target, q, ac.signal);
           const cwd = service.states.get(target)?.cwd ?? "";
           const ms = Math.round(performance.now() - t0);
+          hashLog("RES_OK q=" + JSON.stringify(q) + " count=" + results.length + " ms=" + ms + " cwd=" + cwd);
           res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
           res.end(JSON.stringify({ results, cwd, ms, count: results.length }));
         } catch (error) {
           res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+          hashLog("RES_ERR " + describe(error));
           res.end(JSON.stringify({ results: [], error: describe(error), ms: Math.round(performance.now() - t0) }));
         }
       }
