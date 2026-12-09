@@ -36,7 +36,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "eaa9bb5bf1c07f880e526db446158562c2b20beb",
+            "commit": "161ebaa9b2821ffc5267e2e0d49817b25e03841e",
             "path": "plugins/exchange-rate"
           }
         }
@@ -64,7 +64,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "eaa9bb5bf1c07f880e526db446158562c2b20beb",
+            "commit": "161ebaa9b2821ffc5267e2e0d49817b25e03841e",
             "path": "plugins/headline-typewriter"
           }
         }
@@ -93,7 +93,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "eaa9bb5bf1c07f880e526db446158562c2b20beb",
+            "commit": "161ebaa9b2821ffc5267e2e0d49817b25e03841e",
             "path": "plugins/plugins-search"
           }
         }
@@ -122,7 +122,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "eaa9bb5bf1c07f880e526db446158562c2b20beb",
+            "commit": "161ebaa9b2821ffc5267e2e0d49817b25e03841e",
             "path": "plugins/session-search"
           }
         }
@@ -150,7 +150,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "eaa9bb5bf1c07f880e526db446158562c2b20beb",
+            "commit": "161ebaa9b2821ffc5267e2e0d49817b25e03841e",
             "path": "plugins/title-model-selector"
           }
         }
@@ -179,7 +179,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "eaa9bb5bf1c07f880e526db446158562c2b20beb",
+            "commit": "161ebaa9b2821ffc5267e2e0d49817b25e03841e",
             "path": "plugins/zsp-balance-bars"
           }
         }
@@ -187,7 +187,7 @@
     },
     {
       "name": "dsh-at-file-everything",
-      "description": "Everything 索引驱动的 @文件 补全与 find_files 工具（本机 HTTP 直连 + 内存索引增强版，毫秒级响应）",
+      "description": "Everything 索引驱动的 #极速文件浮层 + @文件 补全与 find_files 工具（本机 HTTP 直连 + 内存索引，毫秒级响应）",
       "icon": "icons/dsh-at-file-everything.svg",
       "repository": {
         "url": "https://github.com/feixueck/dsh-my-market.git",
@@ -209,12 +209,12 @@
       },
       "versions": [
         {
-          "version": "0.2.0",
-          "publishTimestamp": 1796783312,
+          "version": "0.3.0",
+          "publishTimestamp": 1796787212,
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "eaa9bb5bf1c07f880e526db446158562c2b20beb",
+            "commit": "161ebaa9b2821ffc5267e2e0d49817b25e03841e",
             "path": "plugins/dsh-at-file-everything"
           }
         }
@@ -228,7 +228,7 @@
       "versions": [
         {
           "version": "0.11.1",
-          "publishTimestamp": 1796783320,
+          "publishTimestamp": 1796787219,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmmirror.com"
