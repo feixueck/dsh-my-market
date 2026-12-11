@@ -36,7 +36,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "48c2715e396404f77129c7f3ec5e85964de12c77",
+            "commit": "3763e90900b5bd72c16b59f1c33b09434da324d0",
             "path": "plugins/exchange-rate"
           }
         }
@@ -64,7 +64,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "48c2715e396404f77129c7f3ec5e85964de12c77",
+            "commit": "3763e90900b5bd72c16b59f1c33b09434da324d0",
             "path": "plugins/headline-typewriter"
           }
         }
@@ -93,7 +93,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "48c2715e396404f77129c7f3ec5e85964de12c77",
+            "commit": "3763e90900b5bd72c16b59f1c33b09434da324d0",
             "path": "plugins/plugins-search"
           }
         }
@@ -122,7 +122,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "48c2715e396404f77129c7f3ec5e85964de12c77",
+            "commit": "3763e90900b5bd72c16b59f1c33b09434da324d0",
             "path": "plugins/session-search"
           }
         }
@@ -150,8 +150,41 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "48c2715e396404f77129c7f3ec5e85964de12c77",
+            "commit": "3763e90900b5bd72c16b59f1c33b09434da324d0",
             "path": "plugins/title-model-selector"
+          }
+        }
+      ]
+    },
+    {
+      "name": "@local/yield-calc",
+      "description": "侧边栏收益计算：年化收益率、本金、天数、收益四项，填任意三项自动算出第四项",
+      "icon": "icons/yield-calc.svg",
+      "repository": {
+        "url": "https://github.com/feixueck/dsh-my-market.git",
+        "directory": "plugins/yield-calc"
+      },
+      "metadata": {
+        "category": "productivity",
+        "keywords": [
+          "收益",
+          "收益率",
+          "年化",
+          "利息",
+          "yield",
+          "interest",
+          "calculator"
+        ]
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1796957535,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/feixueck/dsh-my-market.git",
+            "commit": "3763e90900b5bd72c16b59f1c33b09434da324d0",
+            "path": "plugins/yield-calc"
           }
         }
       ]
@@ -179,7 +212,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "48c2715e396404f77129c7f3ec5e85964de12c77",
+            "commit": "3763e90900b5bd72c16b59f1c33b09434da324d0",
             "path": "plugins/zsp-balance-bars"
           }
         }
@@ -214,7 +247,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "48c2715e396404f77129c7f3ec5e85964de12c77",
+            "commit": "3763e90900b5bd72c16b59f1c33b09434da324d0",
             "path": "plugins/dsh-at-file-everything"
           }
         }
@@ -228,7 +261,7 @@
       "versions": [
         {
           "version": "0.11.1",
-          "publishTimestamp": 1796793710,
+          "publishTimestamp": 1796957549,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmmirror.com"
