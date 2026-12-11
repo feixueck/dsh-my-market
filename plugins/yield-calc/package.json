@@ -1,0 +1,54 @@
+{
+  "name": "@local/yield-calc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "侧边栏收益计算：年化收益率、本金、天数、收益四项，填任意三项自动算出第四项",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  },
+  "keywords": [
+    "收益",
+    "收益率",
+    "年化",
+    "利息",
+    "yield",
+    "interest",
+    "calculator"
+  ],
+  "author": "feixueck",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/feixueck/dsh-my-market.git",
+    "directory": "plugins/yield-calc"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.3 <0.3.0",
+    "node": ">=22.19.0"
+  }
+}

@@ -1,0 +1,4 @@
+# Yield-calculator bundle patch: add the plugin row to the profile composition.
+- insert:
+    - id: yield-calc
+      name: '@local/yield-calc'

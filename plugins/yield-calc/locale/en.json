@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Yield calculator",
+    "description": "A yield and rate solver in the sidebar: annual rate, principal, days and interest. Fill in any three and the fourth is computed, with a 365/360 day-basis switch."
+  }
+}
