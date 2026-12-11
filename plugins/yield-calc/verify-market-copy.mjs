@@ -1,16 +1,15 @@
-// Independent activation + behavior verification for the MARKET copy of
-// yield-calc. Deliberately loads plugins/yield-calc/client.js (not the profile
-// node_modules copy) so a broken market artifact cannot hide behind a working
-// local one. Run: node verify-market-copy.mjs
+// Independent activation + behavior verification for this plugin copy.
+//
+// Deliberately loads ./client.js from THIS directory (the market artifact),
+// never the profile's node_modules copy, so a broken published artifact cannot
+// hide behind a working local one. Path-free: it verifies whatever copy it sits
+// next to. Run: node verify-market-copy.mjs
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const TARGETS = [
-  join(here, 'client.js'),
-  'D:/ai/dsh-plugins/yield-calc/client.js',
-];
+const TARGETS = [{ label: 'THIS COPY', path: join(here, 'client.js') }];
 
 let pass = 0, fail = 0;
 const check = (name, cond, detail) => {
@@ -73,8 +72,8 @@ function flatten(node) {
 }
 
 for (const target of TARGETS) {
-  const label = target.includes('dsh-my-market') ? 'MARKET' : 'SOURCE';
-  console.log('\n── ' + label + ': ' + target + ' ──');
+  const label = target.label;
+  console.log('\n── ' + label + ': ' + target.path + ' ──');
 
   const h = makeHarness();
   let captured = null;
@@ -83,7 +82,7 @@ for (const target of TARGETS) {
 
   let threw = null;
   try {
-    new Function('window', 'document', 'navigator', readFileSync(target, 'utf8'))(
+    new Function('window', 'document', 'navigator', readFileSync(target.path, 'utf8'))(
       globalThis.window, globalThis.document, { language: 'zh-CN' }
     );
   } catch (error) { threw = error; }
