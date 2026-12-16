@@ -553,7 +553,7 @@ window.__ModuleLoader__.load({
           // The manager Remote answers RemoteResult envelopes (`{ ok, value }`),
           // matching the official Plugins page's own read path; unwrap them.
           const [bundlesAnswer, pluginsAnswer] = await Promise.all([
-            ctx.remote.pluginManager.listBundles(),
+            ctx.remote.pluginManager.listBundles({}),
             ctx.remote.pluginManager.listPlugins().catch(() => null),
           ]);
           if (bundlesAnswer && bundlesAnswer.ok === false) {
