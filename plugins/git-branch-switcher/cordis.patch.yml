@@ -1,0 +1,6 @@
+# Git branch switcher: branch chip above / inside the composer, with host-side git switch.
+- insert:
+    - id: git-branch-switcher
+      name: '@local/git-branch-switcher'
+      config:
+        position: above-left

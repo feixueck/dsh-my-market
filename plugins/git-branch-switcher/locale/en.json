@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Git branch switcher",
+    "description": "Shows the current project's Git branch above or inside the composer and lets you switch local branches in one click. Four placement options; coexists with quota strips.",
+    "detail": "docs/DETAIL.md"
+  }
+}
