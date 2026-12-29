@@ -1,6 +1,6 @@
 {
   "name": "@local/git-branch-switcher",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "在输入框上方或输入框内显示当前项目的 Git 分支，点击即可切换本地分支；支持四种显示位置，与额度条互不遮挡。",
@@ -47,7 +47,7 @@
     "directory": "plugins/git-branch-switcher"
   },
   "engines": {
-    "dsh": ">=0.3.0-rc.2 <0.4.0",
+    "dsh": ">=0.3.0-rc.2 <0.5.0-0",
     "node": ">=22.19.0"
   }
 }

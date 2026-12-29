@@ -150,7 +150,7 @@ window.__ModuleLoader__.load({
               cursor: 'pointer'
             }
           },
-            h('option', { value: '' }, '⚡ 默认（跟随主会话模型，若遇 Antigravity 则自动保底）'),
+            h('option', { value: '' }, '⚡ 默认（跟随宿主标题模型策略，旧版跟随主会话模型，Antigravity 自动保底）'),
             groups.map(group =>
               h('optgroup', { key: group.id, label: `${group.name || group.id} (${group.models?.length || 0} 个模型)` },
                 (group.models || []).map(m =>

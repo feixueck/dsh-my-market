@@ -1,6 +1,6 @@
 {
   "name": "@local/title-model-selector",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "自定义会话标题生成的模型选择器",
   "private": true,
   "type": "module",
@@ -42,7 +42,7 @@
     "directory": "plugins/title-model-selector"
   },
   "engines": {
-    "dsh": ">=0.2.2-rc.3 <0.3.0",
+    "dsh": ">=0.2.2-rc.3 <0.5.0-0",
     "node": ">=22.19.0"
   }
 }

@@ -21,11 +21,15 @@ const req = getResolver();
 const z = (await import(pathToFileURL(req.resolve("@deepseek-ai/schemastery")).href)).default;
 const { assertNever } = await import(pathToFileURL(req.resolve("@deepseek-ai/dsh-util-values")).href);
 const { SessionTitleProviderId, normalizeSessionTitle } = await import(pathToFileURL(req.resolve("@deepseek-ai/dsh-session-title")).href);
+const titleLlmModule = await import(pathToFileURL(req.resolve("@deepseek-ai/dsh-session-title-llm")).href);
 const {
   SessionTitleLlmConfigFields,
   executeSessionTitleLlm,
   resolveSessionTitleLlmConfig
-} = await import(pathToFileURL(req.resolve("@deepseek-ai/dsh-session-title-llm")).href);
+} = titleLlmModule;
+const bindSessionTitleModel = typeof titleLlmModule.bindSessionTitleModel === "function"
+  ? titleLlmModule.bindSessionTitleModel
+  : undefined;
 
 const name = "title-model-selector";
 const inject = [
@@ -84,6 +88,25 @@ function resolveConfig(config) {
 
 const selectReasoningEffort = (model) => model.reasoning?.efforts[0]?.id;
 
+/** Build a 0.4.0+ title slot that routes to an explicit provider/model. */
+function createRouteSlot(route) {
+  const target = { provider: route.provider, model: route.model };
+  return {
+    async resolve(_primary, signal) {
+      if (signal && typeof signal.throwIfAborted === "function") signal.throwIfAborted();
+      return {
+        route: { ...target },
+        configure(controls, info) {
+          const efforts = info && info.reasoning && info.reasoning.efforts;
+          const lowest = Array.isArray(efforts) && efforts.length > 0 ? efforts[0] : undefined;
+          const effort = lowest && typeof lowest.id === "string" ? lowest.id : undefined;
+          return effort === undefined ? controls : { ...controls, reasoningEffort: effort };
+        }
+      };
+    }
+  };
+}
+
 function systemPrompt(config, hasCurrentTitle) {
   return [
     "Create a concise title for an AI coding-assistant session from the supplied human messages.",
@@ -140,6 +163,15 @@ function titleFromResponse(response) {
 function apply(ctx, config) {
   const resolved = resolveConfig(config);
   const titleProvider = SessionTitleProviderId(name);
+  const useSlotApi = typeof bindSessionTitleModel === "function";
+  let boundTitleSlot = null;
+  if (useSlotApi) {
+    try {
+      boundTitleSlot = bindSessionTitleModel(ctx, "bundle");
+    } catch (error) {
+      titleLog("bind-slot:ERROR", { message: error?.message ?? String(error) });
+    }
+  }
   titleLog("provider:registered", { name, resolved });
 
   // 1. 注册 HTTP API 供前端设置页面读取/保存
@@ -226,27 +258,39 @@ function apply(ctx, config) {
       });
       try {
         const userConfig = readUserConfig();
+        const hasUserRoute = Boolean(userConfig.provider && userConfig.model);
+        const currentRoute = request.route;
+        const fallbackRoute = currentRoute && currentRoute.provider !== "antigravity"
+          ? { provider: currentRoute.provider, model: currentRoute.model }
+          : { provider: "workbuddy", model: "hy4flash-free" };
+        const explicitRoute = hasUserRoute
+          ? { provider: userConfig.provider, model: userConfig.model }
+          : fallbackRoute;
+        const useHostSlot = useSlotApi && !hasUserRoute && boundTitleSlot !== null;
+        const routeSlot = useSlotApi
+          ? (useHostSlot ? boundTitleSlot : createRouteSlot(explicitRoute))
+          : null;
         let callConfig = { ...resolved };
-
-        if (userConfig.provider && userConfig.model) {
-          callConfig.provider = userConfig.provider;
-          callConfig.model = userConfig.model;
-        } else {
-          const currentRoute = request.route;
-          if (currentRoute && currentRoute.provider !== "antigravity") {
-            callConfig.provider = currentRoute.provider;
-            callConfig.model = currentRoute.model;
-          } else {
-            callConfig.provider = "workbuddy";
-            callConfig.model = "hy4flash-free";
+        if (useSlotApi) {
+          if (!useHostSlot) {
+            callConfig.provider = explicitRoute.provider;
+            callConfig.model = explicitRoute.model;
           }
+        } else if (hasUserRoute) {
+          callConfig.provider = explicitRoute.provider;
+          callConfig.model = explicitRoute.model;
+        } else {
+          callConfig.provider = fallbackRoute.provider;
+          callConfig.model = fallbackRoute.model;
         }
 
         titleLog("generate:config", {
           session: sid,
           userConfig,
-          selectedProvider: callConfig.provider,
-          selectedModel: callConfig.model,
+          selectedProvider: callConfig.provider ?? (useHostSlot ? "(host-auxiliary-slot)" : undefined),
+          selectedModel: callConfig.model ?? (useHostSlot ? "(host-auxiliary-slot)" : undefined),
+          slotApi: useSlotApi,
+          useHostSlot,
           maxOutputTokens: callConfig.maxOutputTokens,
           timeoutMs: callConfig.timeoutMs,
           maxInputBytes: callConfig.maxInputBytes
@@ -262,27 +306,24 @@ function apply(ctx, config) {
         for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
           if (request.signal.aborted) throw request.signal.reason ?? new Error("session-title aborted");
           // 每次重试把输出预算翻倍：推理模型的 reasoning 常常先吃掉大部分 token。
-          const attemptConfig = {
-            ...callConfig,
-            maxOutputTokens: Math.min(callConfig.maxOutputTokens * (2 ** (attempt - 1)), 8192)
-          };
+          const maxOutputTokens = Math.min(callConfig.maxOutputTokens * (2 ** (attempt - 1)), 8192);
+          const attemptConfig = useSlotApi
+            ? { maxInputBytes: callConfig.maxInputBytes, maxOutputTokens, timeoutMs: callConfig.timeoutMs }
+            : { ...callConfig, maxOutputTokens };
           titleLog("generate:llm-request", {
             session: sid,
             attempt,
-            provider: callConfig.provider,
-            model: callConfig.model,
+            provider: callConfig.provider ?? (useHostSlot ? "(host-auxiliary-slot)" : undefined),
+            model: callConfig.model ?? (useHostSlot ? "(host-auxiliary-slot)" : undefined),
             maxOutputTokens: attemptConfig.maxOutputTokens,
             messageSeqs,
             input: framedInput.slice(0, 1200)
           });
 
           try {
-            const response = await executeSessionTitleLlm(ctx, attemptConfig, request, titleProvider, {
-              system,
-              input: framedInput,
-              messageSeqs,
-              selectReasoningEffort
-            });
+            const response = await executeSessionTitleLlm(ctx, attemptConfig, request, titleProvider, useSlotApi
+              ? { slot: routeSlot, system, input: framedInput, messageSeqs }
+              : { system, input: framedInput, messageSeqs, selectReasoningEffort });
 
             titleLog("generate:llm-response", {
               session: sid,

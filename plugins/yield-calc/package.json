@@ -1,6 +1,6 @@
 {
   "name": "@local/yield-calc",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "侧边栏收益计算：年化收益率、本金、天数、收益四项，填任意三项自动算出第四项",
@@ -48,7 +48,7 @@
     "directory": "plugins/yield-calc"
   },
   "engines": {
-    "dsh": ">=0.2.2-rc.3 <0.3.0",
+    "dsh": ">=0.2.2-rc.3 <0.5.0-0",
     "node": ">=22.19.0"
   }
 }

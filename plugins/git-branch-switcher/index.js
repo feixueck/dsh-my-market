@@ -174,6 +174,25 @@ function cleanGitError(result) {
 }
 
 /** Resolve a requested directory only when it is (inside) a registered workspace. */
+function workspaceMainDirectory(ctx, workspace) {
+  if (!workspace) return ''
+  // DSH <= 0.3.x: the workspace record carries its directory directly.
+  if (typeof workspace.path === 'string' && workspace.path !== '') return workspace.path
+  // DSH 0.4.0+: a workspace owns an environment; its main directory lives there.
+  const environments = ctx.workspaceRegistry && ctx.workspaceRegistry.environments
+  const environmentId = workspace.defaultEnvironmentId
+  if (environments && typeof environments.mainDirectory === 'function'
+    && typeof environmentId === 'string' && environmentId !== '') {
+    try {
+      const directory = environments.mainDirectory(environmentId)
+      if (typeof directory === 'string' && directory !== '') return directory
+    } catch {
+      // an inconsistent or deleted environment cannot host a live session
+    }
+  }
+  return ''
+}
+
 function createDirectoryGate(ctx) {
   const normalize = (value) => {
     let resolved = path.resolve(value)
@@ -196,10 +215,11 @@ function createDirectoryGate(ctx) {
     }
     const target = normalize(canonical)
     for (const workspace of workspaces) {
-      if (!workspace || typeof workspace.path !== 'string' || workspace.path === '') continue
-      let rootReal = workspace.path
+      const mainDirectory = workspaceMainDirectory(ctx, workspace)
+      if (mainDirectory === '') continue
+      let rootReal = mainDirectory
       try {
-        rootReal = await realpath(workspace.path)
+        rootReal = await realpath(mainDirectory)
       } catch {
         // a removed workspace directory can no longer host a live session; keep its literal path for containment
       }
