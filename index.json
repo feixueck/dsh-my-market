@@ -36,7 +36,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "265bfb21fc4d8178710308862d4d6cd3ba515e01",
+            "commit": "1e7335506b2969e232305e7bb1da46f6588d6009",
             "path": "plugins/exchange-rate"
           }
         }
@@ -62,12 +62,12 @@
       },
       "versions": [
         {
-          "version": "1.0.1",
-          "publishTimestamp": 1797510285,
+          "version": "1.0.2",
+          "publishTimestamp": 1798539347,
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "265bfb21fc4d8178710308862d4d6cd3ba515e01",
+            "commit": "1e7335506b2969e232305e7bb1da46f6588d6009",
             "path": "plugins/git-branch-switcher"
           }
         }
@@ -95,7 +95,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "265bfb21fc4d8178710308862d4d6cd3ba515e01",
+            "commit": "1e7335506b2969e232305e7bb1da46f6588d6009",
             "path": "plugins/headline-typewriter"
           }
         }
@@ -124,7 +124,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "265bfb21fc4d8178710308862d4d6cd3ba515e01",
+            "commit": "1e7335506b2969e232305e7bb1da46f6588d6009",
             "path": "plugins/plugins-search"
           }
         }
@@ -153,7 +153,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "265bfb21fc4d8178710308862d4d6cd3ba515e01",
+            "commit": "1e7335506b2969e232305e7bb1da46f6588d6009",
             "path": "plugins/session-search"
           }
         }
@@ -176,12 +176,12 @@
       },
       "versions": [
         {
-          "version": "1.0.0",
-          "publishTimestamp": 1795932823,
+          "version": "1.0.1",
+          "publishTimestamp": 1798539347,
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "265bfb21fc4d8178710308862d4d6cd3ba515e01",
+            "commit": "1e7335506b2969e232305e7bb1da46f6588d6009",
             "path": "plugins/title-model-selector"
           }
         }
@@ -209,12 +209,12 @@
       },
       "versions": [
         {
-          "version": "1.0.0",
-          "publishTimestamp": 1796957666,
+          "version": "1.0.1",
+          "publishTimestamp": 1798539347,
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "265bfb21fc4d8178710308862d4d6cd3ba515e01",
+            "commit": "1e7335506b2969e232305e7bb1da46f6588d6009",
             "path": "plugins/yield-calc"
           }
         }
@@ -243,7 +243,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "265bfb21fc4d8178710308862d4d6cd3ba515e01",
+            "commit": "1e7335506b2969e232305e7bb1da46f6588d6009",
             "path": "plugins/zsp-balance-bars"
           }
         }
@@ -278,7 +278,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/feixueck/dsh-my-market.git",
-            "commit": "265bfb21fc4d8178710308862d4d6cd3ba515e01",
+            "commit": "1e7335506b2969e232305e7bb1da46f6588d6009",
             "path": "plugins/dsh-at-file-everything"
           }
         }
@@ -292,7 +292,7 @@
       "versions": [
         {
           "version": "0.11.1",
-          "publishTimestamp": 1798423620,
+          "publishTimestamp": 1798539352,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmmirror.com"
